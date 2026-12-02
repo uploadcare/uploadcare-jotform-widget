@@ -4,38 +4,37 @@
   <title>Upload files with Uploadcare</title>
 
   <style>
+    /* The uploader's stylesheet is loaded in cascade layers, so these unlayered rules override it as they are */
     html, body {
       padding: 0;
       margin: 0;
     }
 
-    /* The modal opens as a panel under the button: JotForm clips the frame to the field, so there is no page to
-       cover or dim. A fixed max-height keeps the panel from depending on the frame height it defines */
-    uc-modal > dialog[open] {
-      margin-top: var(--jf-modal-top, 44px) !important;
-      margin-left: 6px !important;
-      max-height: 560px !important;
+    /* The uploader sets this gap under the menu button and then resets it with `margin: 0` in the same rule */
+    [uc-drop-down] .uc-dropdown-content {
+      margin-block-start: 6px;
     }
 
-    uc-modal > dialog[open]::backdrop {
-      background: transparent !important;
+    /* A fixed max-height keeps the panel from depending on the frame height it defines */
+    uc-modal > dialog[open] {
+      max-height: 560px;
     }
 
     /* Inline sits on the form's own background (and its red error highlight), so in light mode it has none
        of its own; a dark uploader keeps its background, as the form under it is usually light */
     body.uc-light uc-file-uploader-inline :is(.uc-content, .uc-toolbar, uc-start-from, uc-upload-list, uc-url-source, uc-camera-source) {
-      background: transparent !important;
+      background: transparent;
     }
 
     @media (prefers-color-scheme: light) {
       body:not(.uc-dark) uc-file-uploader-inline :is(.uc-content, .uc-toolbar, uc-start-from, uc-upload-list, uc-url-source, uc-camera-source) {
-        background: transparent !important;
+        background: transparent;
       }
     }
 
     /* Closed dialogs keep a box below the content, which left a blank strip under the Minimal layout */
     uc-modal > dialog:not([open]) {
-      display: none !important;
+      display: none;
     }
 
     /* Until its stylesheet arrives the uploader is a pile of unstyled markup */
@@ -56,7 +55,7 @@
     /* The image editor fills its container's height; inline has none, so the editor collapsed to a strip */
     uc-file-uploader-inline uc-cloud-image-editor-activity,
     uc-file-uploader-inline uc-cloud-image-editor {
-      height: 440px !important;
+      height: 440px;
     }
   </style>
 
@@ -68,6 +67,6 @@
 <body>
 
 <script src="//js.jotform.com/JotFormCustomWidget.min.js"></script>
-<script type="module" src="index.js?v=261201o"></script>
+<script type="module" src="index.js?v=261202c"></script>
 </body>
 </html>

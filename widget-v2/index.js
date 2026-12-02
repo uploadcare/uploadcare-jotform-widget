@@ -77,9 +77,6 @@ JFCustomWidget.subscribe('ready', (data) => {
   const resize = () => {
     if (!styled) return
     const content = document.body.scrollHeight
-
-    // The modal opens as a panel right under the button; set before measuring, as it moves the panel
-    document.body.style.setProperty('--jf-modal-top', content + MODAL_GAP + 'px')
     const hanging = [...document.querySelectorAll(':popover-open, dialog[open]')].map((el) => el.getBoundingClientRect().bottom)
     const next = Math.ceil(Math.max(content + menuRoom, ...hanging.map((bottom) => bottom + (modalOpen ? MODAL_GAP * 2 : POPOVER_GAP))))
 
@@ -104,7 +101,7 @@ JFCustomWidget.subscribe('ready', (data) => {
     if (!menu || menu.matches(':popover-open')) return
     menu.style.setProperty('display', 'block', 'important')
     menu.style.visibility = 'hidden'
-    menuRoom = menu.offsetHeight + POPOVER_GAP
+    menuRoom = menu.offsetHeight + parseFloat(getComputedStyle(menu).marginTop) + POPOVER_GAP
     menu.style.removeProperty('display')
     menu.style.removeProperty('visibility')
     resize()
@@ -137,7 +134,10 @@ JFCustomWidget.subscribe('ready', (data) => {
   const ctx = document.createElement('uc-upload-ctx-provider')
 
   css.rel = 'stylesheet'
-  css.href = CDN + 'web/uc-file-uploader-' + solution + '.min.css'
+  // The layered stylesheet keeps the uploader's rules in `@layer uc`, so the page's own rules win without
+  // `!important`. ponytail: browsers without cascade layers get the plain stylesheet and lose the page's
+  // cosmetic overrides; they predate the popover API the uploader needs anyway
+  css.href = CDN + 'web/uc-file-uploader-' + solution + (window.CSSLayerBlockRule ? '.layered' : '') + '.min.css'
   // On a failed stylesheet load still size the frame, so the uploader stays reachable
   css.onload = css.onerror = () => {
     styled = true
@@ -160,6 +160,9 @@ JFCustomWidget.subscribe('ready', (data) => {
     pubkey: publicKey,
     userAgentIntegration: 'JotForm; File-Uploader-v2/' + VERSION,
     localeName: locale,
+    // JotForm clips the frame to the field, so there is no page to cover or dim: the modal opens as a panel
+    // under the button, without a backdrop
+    modalPresentation: 'inline',
   })
   OPTIONS.forEach(([name, key, parse, applies = () => true]) => {
     const value = setting(name) && parse(setting(name))

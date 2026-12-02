@@ -37,7 +37,7 @@ describe('rendering', () => {
       css: document.querySelector('link[rel=stylesheet]').href,
     }))).toEqual({
       tag: 'uc-file-uploader-regular',
-      css: expect.stringMatching(/\/web\/uc-file-uploader-regular\.min\.css$/),
+      css: expect.stringMatching(/\/web\/uc-file-uploader-regular\.layered\.min\.css$/),
     })
     await expect.poll(() => widget.last('size').height).toBeLessThan(100)
     expect(widget.frame.style.height).toBe(widget.last('size').height + 'px')
@@ -409,6 +409,23 @@ describe('frame height', () => {
     await expectFitted({modal: false})
   })
 
+  it('overrides the layered uploader styles without !important', async () => {
+    await mount({dynamicButtonViewMode: 'Menu'})
+    // Room for the menu is made on press; without it the menu flips over the button
+    await inWidget(() => document.querySelector('uc-dynamic-btn [popovertarget]').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})))
+    await expect.poll(() => widget.last('size').height).toBeGreaterThan(100)
+    await inWidget(() => document.querySelector('uc-dynamic-btn [popovertarget]').click())
+    await expect.poll(() => inWidget(() => {
+      const button = document.querySelector('uc-dynamic-btn [popovertarget]').getBoundingClientRect()
+      const menu = document.querySelector(':popover-open')
+
+      return {
+        gap: menu && Math.round(menu.getBoundingClientRect().top - button.bottom),
+        closedDialog: getComputedStyle(document.querySelector('uc-modal > dialog:not([open])')).display,
+      }
+    })).toEqual({gap: 6, closedDialog: 'none'})
+  })
+
   it('sizes the frame to the modal panel instead of a fixed height', async () => {
     await mount({dynamicButtonViewMode: 'Menu'})
     await expectFitted({modal: false})
@@ -417,12 +434,12 @@ describe('frame height', () => {
     await inWidget(() => document.querySelector(':popover-open button[aria-label="From link"]').click())
     await expectFitted({modal: true})
     expect(widget.last('size').height).toBeLessThan(400)
-    // The panel hangs right under the button, without a backdrop (polled: it slides in)
+    // The panel hangs right under the button, out of the top layer, so without a backdrop (polled: it slides in)
     await expect.poll(() => inWidget(() => {
       const dialog = document.querySelector('dialog[open]')
 
-      return {gap: Math.round(dialog.getBoundingClientRect().top - document.body.scrollHeight), backdrop: getComputedStyle(dialog, '::backdrop').backgroundColor}
-    })).toEqual({gap: 8, backdrop: 'rgba(0, 0, 0, 0)'})
+      return {gap: Math.round(dialog.getBoundingClientRect().top - document.body.scrollHeight), modal: dialog.matches(':modal')}
+    })).toEqual({gap: 0, modal: false})
 
     await api('doneFlow')
     await expectFitted({modal: false})
