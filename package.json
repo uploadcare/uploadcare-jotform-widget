@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "description": "Uploadcare widget like a widget for JorForm",
   "scripts": {
-    "start": "browser-sync start --server \"widget\" --files \"widget\" --no-notify --port 3003"
+    "start": "browser-sync start --server \"widget\" --files \"widget\" --no-notify --port 3003",
+    "stand": "node test/server.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
@@ -16,8 +19,11 @@
   },
   "homepage": "https://github.com/uploadcare/uploadcare-jotform-widget#readme",
   "devDependencies": {
+    "@vitest/browser-playwright": "^5.0.5",
     "browser-sync": "^2.23.7",
     "eslint": "^4.19.1",
-    "eslint-config-uploadcare": "^1.1.0"
-  }
+    "eslint-config-uploadcare": "^1.1.0",
+    "vitest": "^5.0.5"
+  },
+  "type": "module"
 }
