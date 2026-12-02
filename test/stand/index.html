@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JotForm stand</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    body { font: 14px/1.4 system-ui, sans-serif; margin: 0; background: #f3f3fe; color: #0a1551; }
+    main { display: grid; grid-template-columns: minmax(0, 640px) 360px; gap: 24px; padding: 24px; }
+    form, aside { background: #fff; border-radius: 6px; padding: 24px; box-shadow: 0 2px 8px #0a155114; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    button { margin-top: 24px; padding: 10px 24px; border: 0; border-radius: 4px; background: #78bb07; color: #fff; font-weight: 600; cursor: pointer; }
+    textarea { width: 100%; box-sizing: border-box; height: 160px; font: 12px monospace; }
+    pre { font-size: 11px; max-height: 360px; overflow: auto; background: #f7f7fb; padding: 8px; margin: 0; }
+    .error { color: #f23a3c; margin-top: 8px; }
+    .result { margin-top: 16px; white-space: pre-wrap; word-break: break-all; }
+  </style>
+</head>
+<body>
+<main>
+  <form id="form">
+    <label>Upload files</label>
+    <div id="field"></div>
+    <div id="error" class="error" hidden></div>
+    <button type="submit">Submit</button>
+    <div id="result" class="result"></div>
+  </form>
+  <aside>
+    <label for="settings">Widget settings (name=value per line)</label>
+    <textarea id="settings"></textarea>
+    <button id="apply" type="button">Reload widget</button>
+    <label style="margin-top: 16px">Messages</label>
+    <pre id="log"></pre>
+  </aside>
+</main>
+
+<script type="module">
+  import {mountWidget} from './jotform.js'
+
+  // Settings come from the query string; `value` is the previous submission, `widget` overrides the widget URL.
+  // The widget is served from 127.0.0.1 so it's cross-origin to the stand, like github.io is to jotform.com.
+  const query = new URLSearchParams(location.search)
+  const settings = Object.fromEntries([...query].filter(([name]) => name !== 'value' && name !== 'widget'))
+  const widgetUrl = query.get('widget') || new URL('/widget-v2/', location.href.replace('//localhost', '//127.0.0.1')).href
+  const widget = mountWidget({widgetUrl, settings, value: query.get('value') || '', container: document.getElementById('field')})
+  const error = document.getElementById('error')
+
+  window.stand = widget
+  widget.onMessage((message) => {
+    document.getElementById('log').textContent += JSON.stringify(message) + '\n'
+    if (message.type === 'errors') {
+      error.hidden = message.action !== 'show'
+      error.textContent = message.msg || ''
+    }
+  })
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const result = await widget.submit()
+    const out = document.getElementById('result')
+
+    error.hidden = result.valid
+    error.textContent = result.valid ? '' : 'This field is required.'
+    out.innerHTML = ''
+    if (!result.valid) return
+
+    const edit = new URL(location.href)
+
+    edit.searchParams.set('value', result.value)
+    out.append('Submitted:\n' + result.value + '\n\n')
+    out.append(Object.assign(document.createElement('a'), {href: edit, textContent: 'Edit submission'}))
+  })
+
+  document.getElementById('settings').value = Object.entries(settings).map(([name, val]) => name + '=' + val).join('\n')
+  document.getElementById('apply').addEventListener('click', () => {
+    const next = new URLSearchParams()
+
+    document.getElementById('settings').value.split('\n').forEach((line) => {
+      const at = line.indexOf('=')
+      if (at > 0) next.append(line.slice(0, at).trim(), line.slice(at + 1).trim())
+    })
+    if (query.get('widget')) next.set('widget', query.get('widget'))
+    location.search = next
+  })
+</script>
+</body>
+</html>
