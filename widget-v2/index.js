@@ -1,7 +1,7 @@
 /* global JFCustomWidget */
-import * as UC from 'https://cdn.jsdelivr.net/npm/@uploadcare/file-uploader@1.37.0/+esm'
+import * as UC from 'https://cdn.jsdelivr.net/npm/@uploadcare/file-uploader@1.37.1/+esm'
 
-const CDN = 'https://cdn.jsdelivr.net/npm/@uploadcare/file-uploader@1.37.0/'
+const CDN = 'https://cdn.jsdelivr.net/npm/@uploadcare/file-uploader@1.37.1/'
 const VERSION = new URL(import.meta.url).searchParams.get('v')
 const DEFAULT_CDN = 'https://ucarecdn.com'
 const POPOVER_GAP = 8
